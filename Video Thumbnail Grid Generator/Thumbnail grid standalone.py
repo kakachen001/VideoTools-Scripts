@@ -4,7 +4,7 @@ import numpy as np
 import av  # PyAV library for FFmpeg-based decoding (install using: pip install av)
 import shutil
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 def seconds_to_hhmmss(seconds):
     """Convert seconds to HH:MM:SS format."""
@@ -170,7 +170,8 @@ def run_process(input_folder, output_folder, no_thumbnail_folder):
 
 def user_prompt():
     """Ask the user for an input folder only. Output and no_thumbnail folders
-    are created automatically next to the input folder — no more hardcoded paths."""
+    are created automatically INSIDE the input folder — no more hardcoded
+    paths, and no more depending on the current working directory."""
     while True:
         input_folder = input("Please enter the input folder path: ").strip().strip('"')
 
@@ -178,16 +179,13 @@ def user_prompt():
             print(f"'{input_folder}' is not a valid folder. Please try again.\n")
             continue
 
-        # Self-create output folders in the current working directory (i.e.
-        # wherever this script was launched from), not next to the input
-        # folder. E.g. if you run this from C:\Scripts and point it at
-        # N:\Media Processing\Media\Review\no_match, you'll get:
-        #   C:\Scripts\pic_no_match         (output, auto-created)
-        #   C:\Scripts\no_thumbnail         (failed extractions, auto-created)
-        run_dir = os.getcwd()
+        # Create output folders nested inside the input folder itself. E.g. if
+        # you point this at N:\Media Processing\Media\Review\no_match, you'll get:
+        #   N:\Media Processing\Media\Review\no_match\pic_no_match   (output, auto-created)
+        #   N:\Media Processing\Media\Review\no_match\no_thumbnail   (failed extractions, auto-created)
         folder_name = os.path.basename(os.path.normpath(input_folder))
-        output_folder = os.path.join(run_dir, f"pic_{folder_name}")
-        no_thumbnail_folder = os.path.join(run_dir, "no_thumbnail")
+        output_folder = os.path.join(input_folder, f"pic_{folder_name}")
+        no_thumbnail_folder = os.path.join(input_folder, "no_thumbnail")
 
         os.makedirs(output_folder, exist_ok=True)
         os.makedirs(no_thumbnail_folder, exist_ok=True)
